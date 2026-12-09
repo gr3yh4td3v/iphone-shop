@@ -882,8 +882,9 @@ const indexHTML = String.raw`<!DOCTYPE html>
     gap: 20px; 
     overflow-x: auto; 
     padding-bottom: 20px; 
-    scroll-snap-type: x mandatory; /* Карточки будут четко прилипать */
-    /* Убрали scroll-behavior: smooth, так как он конфликтует с колесиком мыши */
+    scroll-snap-type: x proximity;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch; 
     scrollbar-width: none; /* Убираем полосу скролла (в Firefox) */
   }
@@ -957,15 +958,21 @@ const indexHTML = String.raw`<!DOCTYPE html>
   .modal { background: #fff; border-radius: 32px; width: 100%; animation: pop .4s cubic-bezier(0.16, 1, 0.3, 1); position: relative; overflow: hidden; }
   @keyframes pop { from { transform: scale(0.95) translateY(20px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
   .detail-modal { max-width: 1000px; display: flex; flex-direction: column; max-height: 90vh; }
-  @media(min-width: 768px) { .detail-modal { flex-direction: row; } }
-  .detail-img-container { flex: 1.2; background: #f5f5f7; display: flex; flex-direction: column; min-height: 400px; }
-  .detail-main-img { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; cursor: zoom-in; }
-  .detail-main-img img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; transition: transform .3s ease; }
-  .detail-main-img:hover img { transform: scale(1.02); }
+  @media(min-width: 768px) { .detail-modal { flex-direction: row; } .detail-img-container { flex: 0 0 48%; } }
+  .detail-img-container { flex: 1 1 48%; min-width: 0; min-height: 0; background: #f5f5f7; display: flex; flex-direction: column; overflow: hidden; }
+  .detail-main-img { flex: 1; min-height: 360px; height: min(68vh, 680px); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; cursor: zoom-in; background: #f5f5f7; touch-action: pan-y; }
+  .detail-main-img img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; padding: 24px; position: absolute; inset: 0; transition: opacity .2s ease; }
+  .detail-main-img:hover img { transform: none; }
   .detail-main-img svg { width: 120px; height: 120px; color: var(--border); }
-  .detail-thumbnails { display: flex; gap: 10px; padding: 16px; overflow-x: auto; background: #fff; border-top: 1px solid var(--border); }
-  .detail-thumb { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; cursor: pointer; border: 2px solid transparent; transition: border-color .2s; }
-  .detail-thumb:hover, .detail-thumb.active { border-color: var(--accent); }
+  .gallery-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border: 1px solid rgba(0,0,0,.06); border-radius: 50%; background: rgba(255,255,255,.92); color: #1d1d1f; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 3; box-shadow: 0 4px 16px rgba(0,0,0,.12); transition: transform .2s, background .2s; }
+  .gallery-nav:hover { background: #fff; transform: translateY(-50%) scale(1.06); }
+  .gallery-nav svg { width: 20px; height: 20px; }
+  .gallery-prev { left: 14px; }
+  .gallery-next { right: 14px; }
+  .detail-thumbnails { display: flex; justify-content: center; gap: 10px; padding: 14px 16px; overflow-x: auto; background: #fff; border-top: 1px solid var(--border); }
+  .detail-thumb { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: #f5f5f7; cursor: pointer; border: 2px solid transparent; transition: border-color .2s, opacity .2s; opacity: .72; }
+  .detail-thumb:hover { opacity: 1; }
+  .detail-thumb.active { border-color: var(--accent); opacity: 1; }
   .detail-content { flex: 1; padding: 48px; display: flex; flex-direction: column; overflow-y: auto; }
   
   /* Идеальный крестик в карточке товара */
@@ -1106,7 +1113,15 @@ const indexHTML = String.raw`<!DOCTYPE html>
     .trust-badges { display: none; } 
     
     .detail-content { padding: 20px; }
-    .detail-img-container { min-height: 320px; }
+    .detail-img-container { flex: 0 0 auto; min-height: 0; max-height: 48vh; }
+    .detail-main-img { flex: 0 0 auto; height: 38vh; min-height: 240px; max-height: 420px; }
+    .detail-main-img img { padding: 14px; }
+    .detail-thumbnails { justify-content: flex-start; padding: 10px 12px; }
+    .detail-thumb { flex-basis: 54px; width: 54px; height: 54px; }
+    .gallery-nav { width: 36px; height: 36px; }
+    .gallery-prev { left: 8px; }
+    .gallery-next { right: 8px; }
+    .detail-modal { max-height: calc(100dvh - 24px); overflow-y: auto; }
     .detail-title { font-size: 24px; }
     .detail-bottom { flex-direction: column; align-items: stretch; gap: 16px; }
     .detail-actions { width: 100%; }
@@ -1146,9 +1161,9 @@ const indexHTML = String.raw`<!DOCTYPE html>
     
     .detail-header { flex-direction: column; gap: 12px; }
     .detail-meta-row { flex-direction: column; align-items: flex-start; gap: 12px; }
-    .hit-badge { top: 10px; left: 10px; padding: 4px 8px; font-size: 10px; border-radius: 6px; }
+    .hit-badge { top: 10px; left: 10px; padding: 4px 7px; font-size: 9px; border-radius: 6px; letter-spacing: .2px; }
     .status { top: 10px; right: 10px; padding: 4px 8px; font-size: 11px; border-radius: 6px; }
-    .recent-grid, .favorites-grid { scroll-snap-type: none; }
+    .recent-grid, .favorites-grid { scroll-snap-type: x proximity; }
     .skeleton-body { padding: 12px; }
   }
 </style>
@@ -1476,6 +1491,7 @@ const indexHTML = String.raw`<!DOCTYPE html>
   var currentActionType = 'order';
   var timersInterval = null;
   var currentDetailId = null;
+  var currentGalleryIndex = 0;
 
   var grid = document.getElementById('grid');
   var filters = document.getElementById('filters');
@@ -1611,25 +1627,52 @@ const indexHTML = String.raw`<!DOCTYPE html>
     timersInterval = setInterval(updateTimers, 1000);
   }
 
-  // Исходная логика прокрутки колесиком мыши
+  // Плавная горизонтальная прокрутка колесиком мыши без обязательного прилипания карточек.
   function enableWheelScroll(containerId) {
     var el = document.getElementById(containerId);
-    if (el) {
-      el.addEventListener('wheel', function(e) {
-        if (e.deltaY !== 0) {
-          var maxScroll = el.scrollWidth - el.clientWidth;
-          
-          // Если докрутили до самого края, отпускаем скролл страницы (чтобы не залипало)
-          if ((el.scrollLeft >= maxScroll - 1 && e.deltaY > 0) || (el.scrollLeft <= 0 && e.deltaY < 0)) {
-            return; 
+    if (!el) return;
+
+    var target = 0;
+    var animationFrame = null;
+
+    el.addEventListener('wheel', function(e) {
+      var maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 0 || e.deltaY === 0) return;
+
+      var delta = e.deltaY;
+      if (e.deltaMode === 1) delta *= 16;
+      else if (e.deltaMode === 2) delta *= el.clientHeight;
+
+      var direction = delta > 0 ? 1 : -1;
+      var current = el.scrollLeft;
+      var base = animationFrame ? target : current;
+      var next = Math.max(0, Math.min(maxScroll, base + delta * 2.15));
+
+      // Не перехватываем прокрутку страницы, если лента уже упёрлась в край.
+      if ((current <= 0 && direction < 0) || (current >= maxScroll - 1 && direction > 0)) return;
+      e.preventDefault();
+      target = next;
+
+      if (!animationFrame) {
+        var animate = function() {
+          var distance = target - el.scrollLeft;
+          if (Math.abs(distance) < 0.6) {
+            el.scrollLeft = target;
+            animationFrame = null;
+            return;
           }
-          
-          e.preventDefault();
-          // Умножаем на 1.2, чтобы прокручивалось быстрее и комфортнее
-          el.scrollLeft += e.deltaY * 1.2; 
-        }
-      }, { passive: false });
-    }
+          el.scrollLeft += distance * 0.22;
+          animationFrame = requestAnimationFrame(animate);
+        };
+        animationFrame = requestAnimationFrame(animate);
+      }
+    }, { passive: false });
+
+    el.addEventListener('pointerdown', function() {
+      if (animationFrame) cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+      target = el.scrollLeft;
+    });
   }
   enableWheelScroll('recent-grid');
   enableWheelScroll('favorites-grid');
@@ -1729,7 +1772,7 @@ const indexHTML = String.raw`<!DOCTYPE html>
     var hitHtml = '';
 
     if (p.is_hit) {
-      hitHtml = '<div class="hit-badge">ХИТ ПРОДАЖ</div>';
+      hitHtml = '<div class="hit-badge" title="Хит продаж" aria-label="Хит продаж">★ ХИТ</div>';
     }
 
     if (isDiscounted) {
@@ -1917,21 +1960,29 @@ const indexHTML = String.raw`<!DOCTYPE html>
 
     var mainBox = document.getElementById('detail-main-img-box');
     var thumbsBox = document.getElementById('detail-thumbs-box');
-    
+    currentGalleryIndex = 0;
+
     if (p.images && p.images.length > 0) {
-      mainBox.innerHTML = '<img src="' + p.images[0] + '" id="main-gallery-img" onclick="openZoom(this.src)">';
+      var galleryHtml = '<img src="' + p.images[0] + '" id="main-gallery-img" alt="' + esc(p.brand + ' ' + p.model) + '" onclick="openZoom(this.src)">';
+      if (p.images.length > 1) {
+        galleryHtml += '<button type="button" class="gallery-nav gallery-prev" aria-label="Предыдущее фото" onclick="changeMainImg(null, currentGalleryIndex - 1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>' +
+          '<button type="button" class="gallery-nav gallery-next" aria-label="Следующее фото" onclick="changeMainImg(null, currentGalleryIndex + 1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>';
+      }
+      mainBox.innerHTML = galleryHtml;
       if (p.images.length > 1) {
         var thumbsHtml = '';
         for (var i = 0; i < p.images.length; i++) {
-          thumbsHtml += '<img src="' + p.images[i] + '" class="detail-thumb ' + (i===0?'active':'') + '" onclick="changeMainImg(this, ' + i + ')">';
+          thumbsHtml += '<img src="' + p.images[i] + '" alt="Фото ' + (i + 1) + '" class="detail-thumb ' + (i===0?'active':'') + '" onclick="changeMainImg(this, ' + i + ')">';
         }
         thumbsBox.innerHTML = thumbsHtml;
         thumbsBox.style.display = 'flex';
       } else {
+        thumbsBox.innerHTML = '';
         thumbsBox.style.display = 'none';
       }
     } else {
       mainBox.innerHTML = phoneSvg;
+      thumbsBox.innerHTML = '';
       thumbsBox.style.display = 'none';
     }
 
@@ -1992,12 +2043,42 @@ const indexHTML = String.raw`<!DOCTYPE html>
 
   window.changeMainImg = function(el, index) {
     var p = allPhones.find(function(x) { return x.id === currentDetailId; });
-    if (!p || !p.images) return;
+    if (!p || !Array.isArray(p.images) || !p.images.length) return;
+    currentGalleryIndex = (index + p.images.length) % p.images.length;
     var img = document.getElementById('main-gallery-img');
-    img.src = p.images[index];
-    document.querySelectorAll('.detail-thumb').forEach(function(t) { t.classList.remove('active'); });
-    el.classList.add('active');
+    if (img) img.src = p.images[currentGalleryIndex];
+    document.querySelectorAll('.detail-thumb').forEach(function(t, i) {
+      t.classList.toggle('active', i === currentGalleryIndex);
+    });
   };
+
+  // Перелистывание фотографий свайпом на сенсорных экранах.
+  (function setupGallerySwipe() {
+    var box = document.getElementById('detail-main-img-box');
+    if (!box) return;
+    var startX = 0;
+    var startY = 0;
+    box.addEventListener('touchstart', function(e) {
+      if (!e.touches || !e.touches.length) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    box.addEventListener('touchend', function(e) {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - startX;
+      var dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        window.changeMainImg(null, currentGalleryIndex + (dx < 0 ? 1 : -1));
+      }
+    }, { passive: true });
+  })();
+
+  document.addEventListener('keydown', function(e) {
+    if (!detailModal.classList.contains('open')) return;
+    if (e.key === 'ArrowRight') window.changeMainImg(null, currentGalleryIndex + 1);
+    if (e.key === 'ArrowLeft') window.changeMainImg(null, currentGalleryIndex - 1);
+    if (e.key === 'Escape') window.closeDetail();
+  });
 
   window.closeDetail = function() { 
     detailModal.classList.remove('open'); 
