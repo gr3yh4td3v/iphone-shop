@@ -882,12 +882,14 @@ const indexHTML = String.raw`<!DOCTYPE html>
     gap: 20px; 
     overflow-x: auto; 
     padding-bottom: 20px; 
-    scroll-snap-type: x proximity;
-    scroll-behavior: smooth;
+    scroll-snap-type: none;
+    scroll-behavior: auto;
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch; 
-    scrollbar-width: none; /* Убираем полосу скролла (в Firefox) */
+    scrollbar-width: none;
+    cursor: grab;
   }
+  .recent-grid:active, .favorites-grid:active { cursor: grabbing; }
   
   .recent-grid::-webkit-scrollbar, .favorites-grid::-webkit-scrollbar { 
     display: none; /* Убираем полосу скролла (в Chrome/Safari) */
@@ -957,11 +959,16 @@ const indexHTML = String.raw`<!DOCTYPE html>
   .modal-overlay.open { display: flex; opacity: 1; }
   .modal { background: #fff; border-radius: 32px; width: 100%; animation: pop .4s cubic-bezier(0.16, 1, 0.3, 1); position: relative; overflow: hidden; }
   @keyframes pop { from { transform: scale(0.95) translateY(20px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
-  .detail-modal { max-width: 1000px; display: flex; flex-direction: column; max-height: 90vh; }
-  @media(min-width: 768px) { .detail-modal { flex-direction: row; } .detail-img-container { flex: 0 0 48%; } }
-  .detail-img-container { flex: 1 1 48%; min-width: 0; min-height: 0; background: #f5f5f7; display: flex; flex-direction: column; overflow: hidden; }
-  .detail-main-img { flex: 1; min-height: 360px; height: min(68vh, 680px); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; cursor: zoom-in; background: #f5f5f7; touch-action: pan-y; }
-  .detail-main-img img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; padding: 24px; position: absolute; inset: 0; transition: opacity .2s ease; }
+  .detail-modal { max-width: 1240px; width: min(1240px, 100%); display: flex; flex-direction: column; max-height: 92vh; }
+  @media(min-width: 768px) {
+    .detail-modal { flex-direction: row; height: min(820px, 92vh); min-height: 620px; }
+    .detail-img-container { flex: 0 0 50%; min-height: 0; }
+    .detail-content { min-width: 0; }
+    .detail-modal .gallery-nav { display: none !important; }
+  }
+  .detail-img-container { flex: 1 1 48%; min-width: 0; min-height: 0; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+  .detail-main-img { flex: 1; min-height: 0; height: min(68vh, 680px); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; cursor: zoom-in; background: #fff; touch-action: pan-y; }
+  .detail-main-img img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; padding: 0; position: absolute; inset: 0; transition: opacity .2s ease; }
   .detail-main-img:hover img { transform: none; }
   .detail-main-img svg { width: 120px; height: 120px; color: var(--border); }
   .gallery-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border: 1px solid rgba(0,0,0,.06); border-radius: 50%; background: rgba(255,255,255,.92); color: #1d1d1f; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 3; box-shadow: 0 4px 16px rgba(0,0,0,.12); transition: transform .2s, background .2s; }
@@ -973,7 +980,7 @@ const indexHTML = String.raw`<!DOCTYPE html>
   .detail-thumb { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: #f5f5f7; cursor: pointer; border: 2px solid transparent; transition: border-color .2s, opacity .2s; opacity: .72; }
   .detail-thumb:hover { opacity: 1; }
   .detail-thumb.active { border-color: var(--accent); opacity: 1; }
-  .detail-content { flex: 1; padding: 48px; display: flex; flex-direction: column; overflow-y: auto; }
+  .detail-content { flex: 1 1 50%; min-width: 0; min-height: 0; padding: 34px; display: flex; flex-direction: column; overflow-y: auto; }
   
   /* Идеальный крестик в карточке товара */
   .detail-close { 
@@ -1018,16 +1025,16 @@ const indexHTML = String.raw`<!DOCTYPE html>
   .btn-icon.active { color: var(--red); border-color: var(--red); background: rgba(255,59,48,0.05); }
   .btn-icon.active svg { fill: var(--red); }
 
-  .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; background: #fbfbfd; padding: 24px; border-radius: 20px; border: 1px solid var(--border); }
+  .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; background: #fbfbfd; padding: 18px; border-radius: 20px; border: 1px solid var(--border); }
   .spec-item { display: flex; flex-direction: column; gap: 4px; }
   .spec-label { font-size: 13px; color: var(--muted); font-weight: 500; }
   .spec-value { font-size: 15px; font-weight: 600; }
-  .detail-desc { font-size: 16px; color: #333; line-height: 1.6; margin-bottom: 32px; white-space: pre-wrap; }
-  .detail-trust-badges { display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; }
+  .detail-desc { font-size: 15px; color: #333; line-height: 1.55; margin-bottom: 18px; white-space: pre-wrap; }
+  .detail-trust-badges { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
   .detail-trust-badges .trust-badge { font-size: 14px; padding: 8px 12px; background: #fff; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
   .detail-trust-badges .trust-badge svg { width: 16px; height: 16px; }
   
-  .detail-bottom { margin-top: auto; border-top: 1px solid var(--border); padding-top: 32px; display: flex; flex-direction: column; gap: 20px; }
+  .detail-bottom { margin-top: auto; border-top: 1px solid var(--border); padding-top: 20px; display: flex; flex-direction: column; gap: 16px; flex-shrink: 0; }
   @media(min-width: 768px) { 
     .detail-bottom { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 24px; } 
   }
@@ -1115,7 +1122,7 @@ const indexHTML = String.raw`<!DOCTYPE html>
     .detail-content { padding: 20px; }
     .detail-img-container { flex: 0 0 auto; min-height: 0; max-height: 48vh; }
     .detail-main-img { flex: 0 0 auto; height: 38vh; min-height: 240px; max-height: 420px; }
-    .detail-main-img img { padding: 14px; }
+    .detail-main-img img { padding: 0; }
     .detail-thumbnails { justify-content: flex-start; padding: 10px 12px; }
     .detail-thumb { flex-basis: 54px; width: 54px; height: 54px; }
     .gallery-nav { width: 36px; height: 36px; }
@@ -1627,52 +1634,57 @@ const indexHTML = String.raw`<!DOCTYPE html>
     timersInterval = setInterval(updateTimers, 1000);
   }
 
-  // Плавная горизонтальная прокрутка колесиком мыши без обязательного прилипания карточек.
+  // Надёжная горизонтальная прокрутка колёсиком: новые события добавляются к текущей цели.
   function enableWheelScroll(containerId) {
     var el = document.getElementById(containerId);
     if (!el) return;
 
     var target = 0;
-    var animationFrame = null;
+    var frame = 0;
+    var lastWheelAt = 0;
+
+    function stopMotion() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      target = el.scrollLeft;
+    }
+
+    function animate() {
+      var distance = target - el.scrollLeft;
+      if (Math.abs(distance) < 0.8) {
+        el.scrollLeft = target;
+        frame = 0;
+        return;
+      }
+      el.scrollLeft += distance * 0.24;
+      frame = requestAnimationFrame(animate);
+    }
 
     el.addEventListener('wheel', function(e) {
       var maxScroll = el.scrollWidth - el.clientWidth;
-      if (maxScroll <= 0 || e.deltaY === 0) return;
+      if (maxScroll <= 2) return;
 
-      var delta = e.deltaY;
+      var delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!delta) return;
       if (e.deltaMode === 1) delta *= 16;
-      else if (e.deltaMode === 2) delta *= el.clientHeight;
+      else if (e.deltaMode === 2) delta *= el.clientWidth;
 
-      var direction = delta > 0 ? 1 : -1;
       var current = el.scrollLeft;
-      var base = animationFrame ? target : current;
-      var next = Math.max(0, Math.min(maxScroll, base + delta * 2.15));
+      var base = frame ? target : current;
+      var next = Math.max(0, Math.min(maxScroll, base + delta * 1.7));
+      if (next === base && !frame) return;
 
-      // Не перехватываем прокрутку страницы, если лента уже упёрлась в край.
-      if ((current <= 0 && direction < 0) || (current >= maxScroll - 1 && direction > 0)) return;
       e.preventDefault();
       target = next;
-
-      if (!animationFrame) {
-        var animate = function() {
-          var distance = target - el.scrollLeft;
-          if (Math.abs(distance) < 0.6) {
-            el.scrollLeft = target;
-            animationFrame = null;
-            return;
-          }
-          el.scrollLeft += distance * 0.22;
-          animationFrame = requestAnimationFrame(animate);
-        };
-        animationFrame = requestAnimationFrame(animate);
-      }
+      lastWheelAt = Date.now();
+      if (!frame) frame = requestAnimationFrame(animate);
     }, { passive: false });
 
-    el.addEventListener('pointerdown', function() {
-      if (animationFrame) cancelAnimationFrame(animationFrame);
-      animationFrame = null;
-      target = el.scrollLeft;
-    });
+    el.addEventListener('pointerdown', stopMotion);
+    el.addEventListener('touchstart', stopMotion, { passive: true });
+    el.addEventListener('scroll', function() {
+      if (!frame && Date.now() - lastWheelAt > 80) target = el.scrollLeft;
+    }, { passive: true });
   }
   enableWheelScroll('recent-grid');
   enableWheelScroll('favorites-grid');
